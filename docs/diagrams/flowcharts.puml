@@ -1,0 +1,27 @@
+@startuml
+start
+:Capture camera frame;
+:Detect hand landmarks;
+if (Gesture held?) then (yes)
+    :Increment counter;
+else (no)
+    :Reset counter;
+    :Update last gesture;
+endif
+
+if (Counter == threshold?) then (yes)
+    if (Gesture == "fist") then
+        :Toggle mute;
+    elseif (Gesture == "open_palm") then
+        :Play/Pause media;
+    elseif (Gesture == "index_up") then
+        :Adjust volume;
+    elseif (Gesture == "two_fingers") then
+        :Adjust brightness;
+    endif
+endif
+
+:Draw HUD on frame;
+:Show output;
+stop
+@enduml

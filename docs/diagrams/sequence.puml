@@ -1,0 +1,19 @@
+@startuml
+actor User
+participant "Main.py" as Main
+participant "FaceAuthSystem" as Auth
+database "Database" as DB
+
+User -> Main: Start application
+Main -> Auth: authenticate()
+Auth -> DB: load known faces
+DB --> Auth: face encodings
+Auth -> User: show camera feed
+alt Face recognized
+    Auth --> Main: return user name
+    Main -> User: grant access
+else No match
+    Auth --> Main: return None
+    Main -> User: ask to register
+end
+@enduml

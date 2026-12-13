@@ -1,0 +1,15 @@
+@startuml
+package "GestureOS" {
+  [Main.py] as Main
+  [FaceAuthSystem] as Auth
+  [GestureEngine] as Gesture
+  [ActionController] as Controller
+  [Database] as DB
+}
+
+Main --> Auth : authenticate()
+Main --> Gesture : detect()
+Main --> Controller : execute()
+Gesture --> Controller : trigger action
+Auth --> DB : store/retrieve faces
+@enduml
