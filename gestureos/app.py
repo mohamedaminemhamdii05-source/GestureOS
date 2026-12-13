@@ -536,7 +536,8 @@ class App:
         elif self.state is State.LOCKED:
             wait = self._face_lockout.remaining()
             lines = [self.tr("locked_out", s=int(wait) + 1)] if wait > 0 else []
-            screens.draw_dialog(image, self.tr("locked"), [*lines, self.tr("press_space")])
+            lines += [self.tr(key) for key in ("key_login", "key_admin", "key_quit")]
+            screens.draw_dialog(image, self.tr("locked"), lines)
         else:
             self._draw_dialogs(image)
         text, color, until = self._toast

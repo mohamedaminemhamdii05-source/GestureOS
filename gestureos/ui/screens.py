@@ -142,11 +142,11 @@ def draw_hud(image: np.ndarray, hud: HudState, tr: Translator) -> None:
     elif not hud.enabled:
         put_text(image, tr("how_enable"), image.shape[1] // 2, 200, 28, GOLD, center=True)
 
-    if hud.help_rows:
-        x = image.shape[1] - 430
-        panel(image, x, 44, 420, 20 + 28 * len(hud.help_rows), 0.8)
+    if hud.help_rows and hud.pending != "lock_screen":  # keep the countdown readable
+        x = image.shape[1] - 440
+        panel(image, x, 44, 430, 20 + 28 * len(hud.help_rows), 0.8)
         for i, (gesture, action) in enumerate(hud.help_rows):
             put_text(image, gesture, x + 14, 54 + 28 * i, 18, GOLD)
-            put_text(image, action, x + 200, 54 + 28 * i, 18)
+            put_text(image, action, x + 190, 54 + 28 * i, 18)
     panel(image, 0, image.shape[0] - 30, image.shape[1], 30)
     put_text(image, tr("hud_keys"), 14, image.shape[0] - 27, 16, GREY)
