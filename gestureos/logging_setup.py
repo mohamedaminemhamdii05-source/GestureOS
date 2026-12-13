@@ -31,4 +31,6 @@ def setup_logging(data_dir: Path, verbose: bool = False) -> Path:
         root.addHandler(console)
     logging.getLogger("PIL").setLevel(logging.WARNING)
     logging.getLogger("comtypes").setLevel(logging.WARNING)
+    # Harmless warnings about monitors with an unusual description.
+    logging.getLogger("screen_brightness_control").setLevel(logging.ERROR)
     return log_file

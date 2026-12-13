@@ -77,3 +77,45 @@ Status legend: **confirmed** = reproduced by running code; **read** = establishe
   non-commercial research, which is unsuitable for a paying client. SFace runs inside OpenCV: no compiler and no extra runtime.
 * **`dlib`/`face_recognition` rejected**: needs a compiler on Windows unless a third-party wheel is used.
 * **`pyautogui` removed**: media keys need one Win32 call.
+
+---
+
+# Resolution (after the rebuild)
+
+Every critical and high issue is fixed. The test names below are in `tests/`; most carry the issue number.
+
+| Issue | Where it is fixed | Covered by |
+|---|---|---|
+| C1 recognition | `auth/face_recognizer.py` | `test_c1_stranger_is_rejected`, `test_c1_two_real_people_do_not_match`, `test_c1_c2_h9_...`, `scripts/measure_face_accuracy.py` |
+| C2, C3 registration bypass | `app.py` (`_admin`, `_verify_pin`) | `test_c1_c2_h9_stranger_is_refused_locked_out_and_cannot_register`, `test_c3_admin_screens_refuse_without_pin`, `test_cancelled_registration_gives_no_access` |
+| C4 pickle | `storage/crypto.py`, `storage/db.py` | `test_c4_malicious_pickle_is_never_executed` |
+| C5 personal data | `.gitignore`, `paths.user_data_dir` | `test_c5_no_personal_data_in_the_repository` |
+| C6 liveness | `auth/liveness.py`, `auth/session.py` | `test_c6_photo_is_never_accepted`, `test_c6_still_picture_of_the_user_is_refused`, `test_c6_tilting_a_flat_photo_is_not_a_head_turn`, `test_swapping_faces_restarts_the_challenges` |
+| H1 pycaw | `actions/windows.py` | `test_h1_both_pycaw_apis_work`, verified on real hardware |
+| H2 console crash | `logging_setup.py`, `__main__._say` | `test_h2_output_on_a_legacy_console` |
+| H3 lock screen | `gestures/state_machine.py` | `test_lock_needs_three_seconds_and_can_be_cancelled`, `test_gesture_show_end_to_end` |
+| H4 volume | `gestures/state_machine.py` | `test_volume_*` (5 tests) |
+| H5 geometry | `gestures/classifier.py` | `test_every_pose_any_side_rotation_and_size`, `test_real_photos` (56 cases) |
+| H6 accidental triggers | `gestures/state_machine.py` | `test_nothing_happens_before_activation`, `test_cooldown_between_actions`, ... |
+| H7 false success | `actions/dispatcher.py` | `test_h7_unsupported_system_never_reports_success`, `test_failures_are_shown_not_hidden` |
+| H8 session | `auth/session.py` | `test_h8_*`, `test_relock_with_windows_and_with_the_key` |
+| H9 brute force | `auth/session.py` (`Lockout`) | `test_h9_lockout_doubles_persists_and_resets` |
+| H10 enrolment quality | `auth/enrollment.py` | `test_enrollment_*`, `test_h10_two_people_are_refused` |
+| H11 encryption | `storage/crypto.py` | `test_h11_templates_are_not_readable_on_disk`, `test_tampering_and_swapping_templates_is_detected` |
+| H12 schema | `storage/migrations.py` | `test_migrations_upgrade_step_by_step`, `test_failed_migration_is_rolled_back` |
+| H13 MediaPipe API | `gestures/hand_tracker.py`, `requirements.txt` | fresh-clone installation |
+| H14 telemetry | `requirements.txt`, `diagnostics.py` | `test_h14_*` |
+| H15 console input | `app.py`, `ui/` | `test_first_run_then_login_with_the_real_face`, `test_admin_menu` |
+| H16 camera | `camera.py` | `test_h16_camera_reconnects_after_unplugging`, `test_camera_loss_is_explained_and_recovers` |
+| H17 slow drivers | `actions/dispatcher.py` | `test_h17_slow_brightness_does_not_block_audio_or_caller` |
+
+Medium and low issues are fixed too, except **M11** (a person's full name in the slide deck), which is only reported because
+the deck must not be modified.
+
+## Found while testing the rebuild
+| Problem | Fix |
+|---|---|
+| The face detector lost the face during the requested head turn, so real users could not log in | Detection at 640 px with a 0.6 score; regression test on real footage |
+| A strongly tilted photo (over 40 degrees) reached the first head-turn threshold | Threshold raised from 0.35 to 0.55; a blink is always required too |
+| OK sign read as an open hand on one photo because of noisy depth values | Fingertip distance measured in the image plane |
+| The previous pose could still act for 0.1 s while the hand changed shape | No action while the raw and stable poses differ |
