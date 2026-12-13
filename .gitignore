@@ -1,0 +1,22 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Personal data must never be committed
+/data/
+*.db
+*.db-wal
+*.db-shm
+*.pkl
+*.key
+*.log
+access_log.txt

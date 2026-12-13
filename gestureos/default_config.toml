@@ -1,0 +1,55 @@
+# GestureOS configuration.
+# Your personal copy is %APPDATA%\GestureOS\config.toml ; delete it to restore the defaults.
+# Votre copie personnelle : %APPDATA%\GestureOS\config.toml ; supprimez-la pour revenir aux valeurs d'origine.
+
+language = "auto"            # "auto", "fr", "en"
+
+[camera]
+index = 0                    # 0 = first camera, 1 = second...
+width = 640
+height = 480
+max_fps = 30                 # processing is capped at this rate
+
+[auth]
+similarity_threshold = 0.45  # higher = stricter (see REPORT.md for measured error rates)
+liveness_steps = 2           # random challenges per login: 2 = one blink + one head turn
+attempt_timeout = 20.0       # seconds allowed for one login attempt
+max_failures = 3             # failures before the first lockout
+lockout_base = 30.0          # first lockout in seconds, doubled at every further failure
+lockout_max = 3600.0
+idle_timeout = 300.0         # seconds without any gesture before login is required again
+away_timeout = 10.0          # seconds without the user's face before login is required again
+session_max = 14400.0        # absolute session length in seconds
+
+[gestures]
+hand = "any"                 # "any", "left" or "right": which hand may control the PC
+stable_time = 0.12           # seconds a pose must be stable before it is considered
+hold_time = 0.5              # seconds a pose must be held to trigger its action
+activation_hold = 0.8        # hold time of the activation gesture (OK sign)
+lock_hold = 3.0              # hold time (countdown) for lock_screen
+cooldown = 1.0               # minimum seconds between two one-shot actions
+pause_after = 15.0           # gestures pause after this many seconds without a hand
+
+[volume]
+sensitivity = 1.0            # 1.0: moving the hand over 45 % of the image height = 0 to 100 %
+smoothing = 0.15             # seconds, higher = smoother but slower
+dead_zone = 1.0              # ignore changes smaller than this many points
+
+[brightness]
+step = 10
+repeat_delay = 0.8           # seconds between two steps while the gesture is held
+minimum = 10                 # never go darker than this
+
+# gesture -> action.  Use "none" to disable a gesture.
+# Gestures: index_up, two_fingers, three_fingers, open_palm, fist, call_me, swipe_left, swipe_right
+# Actions : volume, brightness_up, brightness_down, play_pause, mute, next_track, previous_track,
+#           next_slide, previous_slide, lock_screen, none
+[mapping]
+index_up = "volume"
+two_fingers = "brightness_up"
+three_fingers = "brightness_down"
+open_palm = "play_pause"
+fist = "mute"
+call_me = "lock_screen"
+swipe_right = "next_track"
+swipe_left = "previous_track"
