@@ -1,19 +1,47 @@
 @startuml
+title Login and gesture control
 actor User
-participant "Main.py" as Main
-participant "FaceAuthSystem" as Auth
-database "Database" as DB
+participant App
+participant Camera
+participant "auth" as Auth
+participant "gestures" as Gestures
+participant "dispatcher" as Dispatcher
+database Storage
+participant Windows
 
-User -> Main: Start application
-Main -> Auth: authenticate()
-Auth -> DB: load known faces
-DB --> Auth: face encodings
-Auth -> User: show camera feed
-alt Face recognized
-    Auth --> Main: return user name
-    Main -> User: grant access
-else No match
-    Auth --> Main: return None
-    Main -> User: ask to register
+User -> App : start
+App -> Storage : load encrypted templates
+alt first run
+  User -> App : create administrator PIN, type name
+  loop 6 good samples
+    Camera -> App : frame
+    App -> Auth : quality checks + embedding
+  end
+  App -> Storage : store encrypted templates
 end
+
+loop until accepted or rejected
+  Camera -> App : frame
+  App -> Auth : faces, embedding, blink / head angle
+  Auth --> App : next instruction
+end
+alt same known face before and after both challenges
+  App -> Storage : log "login_ok"
+else unknown face, photo or timeout
+  App -> Storage : log "login_failed", increase lockout
+  App -> User : locked (administration requires the PIN)
+end
+
+loop active session
+  Camera -> App : frame
+  App -> Gestures : hand landmarks
+  Gestures --> App : command
+  App -> Dispatcher : execute
+  Dispatcher -> Windows : volume, brightness, key, lock
+  Windows --> Dispatcher : real state or error
+  Dispatcher --> App : confirmed result
+  App -> User : display
+  App -> Auth : still the same user? (every 2 s)
+end
+App -> User : lock when idle, away, replaced or Windows locked
 @enduml

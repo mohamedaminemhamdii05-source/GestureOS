@@ -1,27 +1,45 @@
 @startuml
+title Processing of one hand frame
 start
-:Capture camera frame;
-:Detect hand landmarks;
-if (Gesture held?) then (yes)
-    :Increment counter;
-else (no)
-    :Reset counter;
-    :Update last gesture;
-endif
-
-if (Counter == threshold?) then (yes)
-    if (Gesture == "fist") then
-        :Toggle mute;
-    elseif (Gesture == "open_palm") then
-        :Play/Pause media;
-    elseif (Gesture == "index_up") then
-        :Adjust volume;
-    elseif (Gesture == "two_fingers") then
-        :Adjust brightness;
+:Detect 21 landmarks;
+if (Hand visible?) then (no)
+  if (Missing for more than 0.25 s?) then (yes)
+    :Forget the pose;
+    if (Missing for more than 15 s?) then (yes)
+      :Pause gestures;
     endif
+  endif
+  stop
 endif
-
-:Draw HUD on frame;
-:Show output;
+:Classify the pose
+(finger openness / palm size, with hysteresis);
+if (Pose stable for 0.12 s?) then (no)
+  stop
+endif
+if (OK sign?) then (yes)
+  if (Held 0.8 s and not yet used?) then (yes)
+    :Enable / pause gestures;
+  endif
+  stop
+endif
+if (Gestures enabled?) then (no)
+  stop
+endif
+if (Open hand moving fast sideways?) then (yes)
+  :Next / previous track;
+  stop
+endif
+switch (Configured action)
+case (volume)
+  :Follow the hand
+  (smoothing, dead zone, 15 changes/s);
+case (brightness)
+  :One step every 0.8 s while held;
+case (lock_screen)
+  :3 s countdown, then lock;
+case (one-shot)
+  :Held 0.5 s and 1 s since last action:
+  execute once, wait for release;
+endswitch
 stop
 @enduml

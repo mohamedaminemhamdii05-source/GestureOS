@@ -1,15 +1,59 @@
 @startuml
-package "GestureOS" {
-  [Main.py] as Main
-  [FaceAuthSystem] as Auth
-  [GestureEngine] as Gesture
-  [ActionController] as Controller
-  [Database] as DB
-}
+title GestureOS - Architecture
 
-Main --> Auth : authenticate()
-Main --> Gesture : detect()
-Main --> Controller : execute()
-Gesture --> Controller : trigger action
-Auth --> DB : store/retrieve faces
+package "gestureos" {
+  [__main__ (command line)] as Main
+  [diagnostics (--check)] as Check
+  [app (state machine)] as App
+  [camera (capture thread)] as Camera
+  [config] as Config
+
+  package "auth" {
+    [face_recognizer\nYuNet + SFace] as Face
+    [liveness\nblink / head turn] as Live
+    [enrollment] as Enroll
+    [session\nlogin, lockout, timeouts] as Session
+  }
+  package "gestures" {
+    [hand_tracker\nMediaPipe] as Tracker
+    [classifier] as Classifier
+    [state_machine\nhold, cooldown, clutch] as Gestures
+  }
+  package "actions" {
+    [dispatcher\nworker threads] as Dispatcher
+    [windows] as Win
+    [fallback\nunsupported / simulated] as Fallback
+  }
+  package "storage" {
+    [db + migrations] as DB
+    [crypto\nAES-GCM, DPAPI, scrypt] as Crypto
+  }
+  package "ui" {
+    [window, screens, canvas] as UI
+  }
+}
+database "%APPDATA%/GestureOS" as Data
+cloud "Windows\naudio, brightness, keys, lock" as OS
+
+Main --> App
+Main --> Check
+Main --> Config
+App --> Camera : latest frame
+App --> Face
+App --> Live
+App --> Enroll
+App --> Session
+App --> Tracker
+App --> Classifier
+App --> Gestures
+App --> Dispatcher : commands
+Dispatcher --> App : confirmed results
+App --> UI
+App --> DB
+Session --> DB : lockouts
+DB --> Crypto
+DB --> Data
+Dispatcher --> Win
+Dispatcher --> Fallback
+Win --> OS
 @enduml

@@ -1,0 +1,21 @@
+@startuml
+title Application states
+[*] --> SetupPin : no PIN yet
+[*] --> AskPin : PIN but no user
+[*] --> Login : users exist
+SetupPin --> AskName
+AskName --> Enroll
+Enroll --> Login : 6 samples stored
+Login --> Active : same face + liveness
+Login --> Locked : rejected, or L key
+Login --> AskPin : M key
+Locked --> Login : SPACE (if no lockout)
+Active --> Locked : L key, idle, away, other person,\nmaximum duration, Windows locked
+Active --> AskPin : M key
+Locked --> AskPin : M key
+AskPin --> Menu : correct PIN
+AskPin --> AskName : correct PIN, no user yet
+AskPin --> Locked : Esc
+Menu --> AskName : register a person
+Menu --> Locked : Esc
+@enduml

@@ -20,6 +20,7 @@ Complete rewrite as the `gestureos` package. Decisions worth knowing:
 | Login | Blink + head turn in random order. Registration only with the administrator PIN |
 | Locked state | Press SPACE to log in, so that merely sitting at the PC does not count as failed logins |
 | `--video` | Always simulates PC actions: a video file can never control the computer |
+| Documentation | `README.md` in French and English; the diagrams in `docs/diagrams` describe the new design (syntax checked with PlantUML 1.2025.4) |
 | Removed | Pinch, thumb up, per-user gesture sets, `pyautogui`, `generate_diagrams.py` |
 
 ## 3. Results
