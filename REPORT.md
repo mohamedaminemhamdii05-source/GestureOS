@@ -29,7 +29,7 @@ Measured on this PC: Intel i5-7300HQ (2017, 4 cores), 8 GB RAM, Windows 11, Pyth
 
 | Check | Result |
 |---|---|
-| Tests | 275 passed, also in a fresh clone installed by `install.bat` |
+| Tests | 275 passed, also in a fresh clone installed by `install.bat`, and on GitHub Actions (Windows, Python 3.11 and 3.12) |
 | Coverage | 94 % (lines and branches) |
 | `ruff`, `mypy`, `compileall` | clean |
 | Fresh clone, `install.bat`, `--check` | all components OK |
@@ -65,7 +65,7 @@ Verified on the real hardware of this PC: opening the camera, reading and settin
 * a live login and live gestures by a real person (tested on recorded footage and photos);
 * swipes and continuous volume with a real moving hand (tested with simulated movement);
 * actually locking Windows, pressing the media keys, muting the speakers (tested with mocks);
-* external monitors, Windows 10, Python 3.12, a PC without Python, other webcams;
+* external monitors, Windows 10, the application itself on Python 3.12 (only the tests ran there), a PC without Python, other webcams;
 * a phone or printed photo held in front of the camera (simulated digitally).
 
 ### Manual checklist (about 20 minutes, before handing over)
