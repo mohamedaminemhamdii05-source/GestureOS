@@ -36,6 +36,7 @@ gestureos = ["default_config.toml", "models/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "-ra"
 
 [tool.coverage.run]
