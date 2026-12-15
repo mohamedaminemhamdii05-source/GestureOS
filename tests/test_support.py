@@ -207,8 +207,10 @@ def test_h14_mediapipe_has_no_usage_log_uploader():
 def test_c5_no_personal_data_in_the_repository():
     root = PACKAGE.parent
     for pattern in ("*.db", "*.pkl", "*.key", "access_log*"):
-        found = [p for p in root.rglob(pattern) if not {".venv", "venv", "build", "dist"}
-                 & set(p.relative_to(root).parts)]
+        # Tool caches (.mypy_cache, .git...) and build outputs are not part of the deliverable.
+        found = [p for p in root.rglob(pattern)
+                 if not any(part.startswith(".") or part in {"venv", "build", "dist"}
+                            for part in p.relative_to(root).parent.parts)]
         assert not found
 
 
